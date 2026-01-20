@@ -120,7 +120,10 @@ export const NotificationService = {
       }
 
       const title = "Nova viagem disponível!";
-      const body = `Nova viagem cadastrada: ${viagem.titulo}`;
+      const nomeViagem = viagem.titulo || viagem.destino || "Nova Viagem";
+      const body = `Confira a nova viagem: ${nomeViagem}`;
+
+      console.log("Preparando notificação:", { title, body, viagemId: viagem.id });
 
       const data = {
         type: "NEW_TRAVEL",
