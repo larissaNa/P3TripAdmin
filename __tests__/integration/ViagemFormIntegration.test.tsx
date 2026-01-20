@@ -6,7 +6,13 @@ import userEvent from '@testing-library/user-event';
 
 // Mock UI components that might be complex to render or not needed for integration logic
 jest.mock('../../src/view/components/ui/calendar', () => ({
-  Calendar: ({ selected, onSelect }: any) => (
+  Calendar: ({
+    selected,
+    onSelect,
+  }: {
+    selected: unknown;
+    onSelect: (value: { from: Date; to: Date }) => void;
+  }) => (
     <div data-testid="mock-calendar">
       <button onClick={() => onSelect({ from: new Date(2023, 0, 1), to: new Date(2023, 0, 5) })}>
         Select Date

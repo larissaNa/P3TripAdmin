@@ -2,7 +2,6 @@ import { ViagemService } from '../../src/model/services/ViagemService';
 import { ViagemRepository } from '../../src/model/repositories/ViagemRepository';
 import { supabase } from '../../src/infra/supabase';
 
-// Mock supabase only (Infrastructure Layer)
 jest.mock('../../src/infra/supabase', () => ({
   supabase: {
     from: jest.fn(),
@@ -11,6 +10,12 @@ jest.mock('../../src/infra/supabase', () => ({
     }
   },
   BUCKET_NAME: 'test-bucket'
+}));
+
+jest.mock('../../src/model/services/NotificationService', () => ({
+  NotificationService: {
+    notificarNovaViagem: jest.fn(),
+  },
 }));
 
 describe('Integration: Service <-> Repository', () => {

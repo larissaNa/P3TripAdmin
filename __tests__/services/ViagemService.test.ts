@@ -1,5 +1,6 @@
 import { ViagemService } from '../../src/model/services/ViagemService';
 import { ViagemRepository } from '../../src/model/repositories/ViagemRepository';
+import { Viagem, ViagemInput } from '../../src/model/entities/Viagem';
 
 jest.mock('@/infra/supabase', () => ({
   supabase: {},
@@ -7,6 +8,12 @@ jest.mock('@/infra/supabase', () => ({
 }));
 
 jest.mock('../../src/model/repositories/ViagemRepository');
+
+jest.mock('../../src/model/services/NotificationService', () => ({
+  NotificationService: {
+    notificarNovaViagem: jest.fn(),
+  },
+}));
 
 describe('ViagemService', () => {
   beforeEach(() => {
@@ -22,7 +29,7 @@ describe('ViagemService', () => {
 
   describe('criar', () => {
       it('should create trip and upload images if files provided', async () => {
-          const input = { titulo: 'Trip' } as any;
+          const input = { titulo: 'Trip' } as unknown as ViagemInput;
           const files = [new File([''], 'test.png')];
           const mockCreatedTrip = { id: '1', ...input };
           const mockImages = ['url1'];
@@ -41,7 +48,7 @@ describe('ViagemService', () => {
       });
 
        it('should create trip without images if no files provided', async () => {
-          const input = { titulo: 'Trip' } as any;
+          const input = { titulo: 'Trip' } as unknown as ViagemInput;
           const files: File[] = [];
           const mockCreatedTrip = { id: '1', ...input };
           const mockFinalTrip = { ...mockCreatedTrip, imagens: [] };
@@ -100,8 +107,8 @@ describe('ViagemService', () => {
   describe('filtrar', () => {
       it('should filter by destination', () => {
           const trips = [
-              { id: '1', destino: 'Paris', preco: 100 } as any,
-              { id: '2', destino: 'London', preco: 200 } as any
+              { id: '1', destino: 'Paris', preco: 100 } as unknown as Viagem,
+              { id: '2', destino: 'London', preco: 200 } as unknown as Viagem
           ];
           const result = ViagemService.filtrar(trips, { destino: 'Paris' });
           expect(result).toHaveLength(1);
@@ -110,9 +117,9 @@ describe('ViagemService', () => {
 
       it('should filter by price range', () => {
           const trips = [
-              { id: '1', destino: 'Paris', preco: 100 } as any,
-              { id: '2', destino: 'London', preco: 200 } as any,
-              { id: '3', destino: 'Rome', preco: 300 } as any
+              { id: '1', destino: 'Paris', preco: 100 } as unknown as Viagem,
+              { id: '2', destino: 'London', preco: 200 } as unknown as Viagem,
+              { id: '3', destino: 'Rome', preco: 300 } as unknown as Viagem
           ];
           const result = ViagemService.filtrar(trips, { precoMin: 150, precoMax: 250 });
           expect(result).toHaveLength(1);

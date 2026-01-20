@@ -35,7 +35,7 @@ export const ViagemService = {
     });
 
     // 🔔 Disparar notificação para todos os usuários
-    await NotificationService.notificarNovaViagem(viagemFinal.titulo, viagemFinal.destino);
+    await NotificationService.notificarNovaViagem(viagemFinal);
 
     return viagemFinal;
   },
