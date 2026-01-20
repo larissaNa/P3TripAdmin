@@ -22,7 +22,47 @@ O Painel Administrativo oferece um conjunto de ferramentas para gerenciar o cont
 *   **Filtros e Busca**:
     *   Filtragem de viagens por destino, faixa de preço e palavra-chave.
 *   **Notificações** (Backend/Integração):
-    *   Disparo de notificações push para os usuários do app mobile ao cadastrar novas viagens (via integração).
+    *   Disparo de notificações push para os usuários do app mobile ao cadastrar novas viagens (via integração com Supabase Edge Functions e Expo Push API).
+
+---
+
+## Edge Functions (Envio de Notificações)
+
+O projeto utiliza **Supabase Edge Functions** para enviar notificações push para o app mobile.
+
+*   **Função:** `send-push-notification`
+*   **Localização:** `supabase/functions/send-push-notification/index.ts`
+*   **Funcionamento:**
+    1.  O serviço `NotificationService` no frontend invoca a função.
+    2.  A função recebe a lista de mensagens (tokens, título, corpo, dados).
+    3.  A função encaminha a requisição para a **Expo Push API**.
+    4.  A Expo se encarrega de entregar a notificação via FCM (Android) ou APNs (iOS).
+
+Para deployar a função:
+```bash
+npx supabase functions deploy send-push-notification
+```
+
+## Configuração do App Mobile (P3Trip)
+
+Para que as notificações apareçam corretamente no app mobile (com título, descrição e redirecionamento), é necessário configurar o **Google Firebase (FCM)** e o **Handler de Notificações**.
+
+### 1. Firebase (google-services.json)
+Para builds de produção no Android, o Expo necessita das credenciais do Firebase Cloud Messaging.
+*   Crie um projeto no [Firebase Console](https://console.firebase.google.com/).
+*   Adicione um app Android com o mesmo `package` do seu app Expo.
+*   Baixe o arquivo `google-services.json`.
+*   Coloque-o na raiz do projeto mobile e referencie no `app.json`:
+    ```json
+    "android": {
+      "googleServicesFile": "./google-services.json"
+    }
+    ```
+
+### 2. Handler e Redirecionamento
+No código do app mobile, certifique-se de:
+*   Configurar o `NotificationHandler` para exibir alertas mesmo com o app aberto.
+*   Adicionar um `addNotificationResponseReceivedListener` para ler o `data.travelId` e navegar para a tela de detalhes.
 
 ---
 
@@ -76,17 +116,34 @@ Este diagrama representa um **caso de uso do Painel Web do Administrador**. Nele
 
 ## Como Executar
 
+### Pré-requisitos
+*   Node.js instalado.
+*   Conta no Supabase.
+*   Supabase CLI instalado (opcional, mas recomendado para Edge Functions).
+
+### Passos
 1.  Clone o repositório.
 2.  Instale as dependências:
     ```bash
     npm install
     ```
-3.  Configure as variáveis de ambiente (`.env`) com suas credenciais do Supabase.
+3.  Configure as variáveis de ambiente:
+    *   Crie um arquivo `.env` na raiz.
+    *   Adicione suas credenciais:
+        ```env
+        VITE_SUPABASE_URL=sua_url_supabase
+        VITE_SUPABASE_ANON_KEY=sua_chave_anonima
+        ```
 4.  Execute o projeto:
     ```bash
     npm run dev
     ```
-5.  Para rodar os testes:
+5.  (Opcional) Para deployar as Edge Functions:
+    ```bash
+    npx supabase login
+    npx supabase functions deploy send-push-notification
+    ```
+6.  Para rodar os testes:
     ```bash
     npm test
     ```
