@@ -22,26 +22,9 @@ O Painel Administrativo oferece um conjunto de ferramentas para gerenciar o cont
 *   **Filtros e Busca**:
     *   Filtragem de viagens por destino, faixa de preço e palavra-chave.
 *   **Notificações** (Backend/Integração):
-    *   Disparo de notificações push para os usuários do app mobile ao cadastrar novas viagens (via integração com Supabase Edge Functions e Expo Push API).
+    *   Disparo de notificações push para os usuários do app mobile ao cadastrar novas viagens (via Expo Push API).
 
 ---
-
-## Edge Functions (Envio de Notificações)
-
-O projeto utiliza **Supabase Edge Functions** para enviar notificações push para o app mobile.
-
-*   **Função:** `send-push-notification`
-*   **Localização:** `supabase/functions/send-push-notification/index.ts`
-*   **Funcionamento:**
-    1.  O serviço `NotificationService` no frontend invoca a função.
-    2.  A função recebe a lista de mensagens (tokens, título, corpo, dados).
-    3.  A função encaminha a requisição para a **Expo Push API**.
-    4.  A Expo se encarrega de entregar a notificação via FCM (Android) ou APNs (iOS).
-
-Para deployar a função:
-```bash
-npx supabase functions deploy send-push-notification
-```
 
 ## Configuração do App Mobile (P3Trip)
 
